@@ -1,0 +1,35 @@
+.finance { max-width: 1200px; margin: auto; color: #e8ecf4; }
+.header h1 { margin: 4px 0; font-size: 30px; }
+.header p, .finance p, .finance small { color: #a7b7d1; }
+.eyebrow { color: #83b9ff !important; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0; }
+.section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+.section-header h2, .panel h2 { margin: 0; font-size: 19px; }
+.section-header p { margin: 7px 0; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.panel { padding: 20px; margin: 16px 0; border: 1px solid #ffffff24; border-radius: 16px; background: #ffffff0a; min-width: 0; }
+.metrics .panel { margin: 0; }
+.metric { display: grid; gap: 12px; }
+.metric span { color: #a7b7d1; }
+.metric strong { font-size: 23px; color: #fff; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.grid .panel { margin-bottom: 0; }
+.row { display: flex; gap: 16px; justify-content: space-between; padding: 9px 0; }
+.bar { height: 6px; border-radius: 4px; background: #ffffff1a; }
+.bar span { display: block; height: 100%; background: #79a8ff; border-radius: 4px; }
+.finance button, .finance input, .finance select { font: inherit; border: 1px solid #9faedc70; border-radius: 8px; padding: 9px 12px; color: #e8ecf4; background: #192139; }
+.finance button { cursor: pointer; }
+.finance button:disabled { opacity: .5; cursor: default; }
+.finance button[aria-pressed='true'] { border-color: #80aeff; background: #24395a; }
+.finance :is(button, input, select, a):focus-visible { outline: 2px solid #b5c5ff; outline-offset: 2px; }
+.form-inline { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+.finance label { display: grid; gap: 7px; color: #b7c8e7; font-size: 13px; }
+.finance label input, .finance label select { font-size: 14px; }
+.table-wrap { overflow-x: auto; }
+.finance table { width: 100%; border-collapse: collapse; text-align: left; }
+.finance th, .finance td { padding: 12px; border-bottom: 1px solid #ffffff20; white-space: nowrap; }
+.finance th { color: #a7b7d1; font-weight: 500; }
+.finance td button { font-size: 13px; padding: 6px 9px; }
+.status { color: #a7d8c0 !important; }
+.danger, .finance .error { color: #ff9aab !important; }
+.message { padding: 14px; border: 1px solid #9faedc70; border-radius: 10px; }

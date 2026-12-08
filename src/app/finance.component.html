@@ -1,0 +1,114 @@
+<section class="finance">
+  <header class="header"><div><p class="eyebrow">PROYECTO TOTAL / FINANZAS</p><h1>Tu dinero, más claro</h1><p>Ingresos, gastos y ahorro en un solo lugar.</p></div></header>
+  @if (error(); as message) { <div class="message error" role="alert">{{ message }} <button type="button" (click)="load()">Reintentar carga</button></div> }
+  @if (notice(); as message) { <p class="message" role="status">{{ message }}</p> }
+  @if (loading()) { <p role="status">Cargando tus finanzas...</p> }
+  @else if (loaded()) {
+    @if (page === 'resumen' || page === 'reportes') {
+      <div class="section-header"><div><h2>{{ page === 'resumen' ? 'Resumen mensual' : 'Reportes' }}</h2><p>Los importes están expresados en soles (PEN).</p></div>
+        <label>Mes <input type="month" [ngModel]="month()" (ngModelChange)="changeMonth($event)"></label></div>
+      @if (report().ignoredCurrencies.length) { <p class="message error">Se excluyen gastos en otras monedas: {{ report().ignoredCurrencies.join(', ') }}. No se realiza conversión.</p> }
+      <div class="metrics">
+        <article class="panel metric"><span>Ingresos recibidos</span><strong>S/ {{ report().income | number:'1.2-2' }}</strong></article>
+        <article class="panel metric"><span>Gastos</span><strong>S/ {{ report().expense | number:'1.2-2' }}</strong></article>
+        <article class="panel metric"><span>Balance</span><strong>S/ {{ report().balance | number:'1.2-2' }}</strong></article>
+        <article class="panel metric"><span>Tope de gasto</span><strong>{{ budget().limit === null ? 'Sin configurar' : 'S/ ' + (budget().limit | number:'1.2-2') }}</strong></article>
+      </div>
+      @if (page === 'resumen') {
+        <div class="grid">
+          <article class="panel">
+            <h2>Meta de ahorro</h2>
+            <p>Se reserva un porcentaje de los ingresos recibidos del mes; el resto es tu tope de gasto.</p>
+            @if (selectedGoal(); as goal) { <p>Porcentaje del mes: <strong>{{ goal.savingsPercent }} %</strong></p> }
+            @else { <p>Aún no hay una meta para este mes.</p> }
+            @if (scheduledGoal(); as goal) { <p>Programado para {{ goal.effectiveMonth.slice(0, 7) }}: <strong>{{ goal.savingsPercent }} %</strong></p> }
+            <p class="status" [class.danger]="budget().status === 'superado'">
+              @switch (budget().status) {
+                @case ('sin-meta') { Configura tu primera meta. }
+                @case ('sin-base') { Sin ingresos o sin gasto permitido; el tope es cero. }
+                @case ('normal') { Dentro del tope. }
+                @case ('proximo') { Próximo al tope: alcanzaste el 80 % o más. }
+                @case ('superado') { Tope superado: estás en rojo. }
+              }
+            </p>
+            <form (ngSubmit)="saveGoal()" class="form-inline">
+              <label>Porcentaje de ahorro <input type="number" name="percent" [(ngModel)]="percent" min="0" max="100" step="0.01" required></label>
+              <button type="submit" [disabled]="busy()">Guardar porcentaje</button>
+            </form>
+            <small>La primera configuración se aplica al mes actual; los cambios posteriores, desde el mes siguiente.</small>
+          </article>
+          <article class="panel"><h2>¿En qué gastas más?</h2>
+            @for (item of report().byCategory; track item.id) {
+              <div class="row"><span>{{ categoryNameFor(item.id) }}</span><strong>S/ {{ item.amount | number:'1.2-2' }}</strong></div>
+              <div class="bar"><span [style.width.%]="report().expense ? item.amount / report().expense * 100 : 0"></span></div>
+            } @empty { <p>Aún no hay gastos en este mes.</p> }
+          </article>
+        </div>
+      } @else {
+        <article class="panel"><h2>Mes a mes</h2><p>Últimos seis meses hasta el mes seleccionado.</p>
+          <div class="table-wrap"><table><thead><tr><th>Mes</th><th>Ingresos</th><th>Gastos</th><th>Balance</th></tr></thead><tbody>
+            @for (item of monthly(); track item.key) { <tr><td>{{ item.key }}</td><td>S/ {{ item.income | number:'1.2-2' }}</td><td>S/ {{ item.expense | number:'1.2-2' }}</td><td>S/ {{ item.balance | number:'1.2-2' }}</td></tr> }
+          </tbody></table></div>
+          @if (monthly().some(hasOtherCurrencies)) { <small>Algunos meses tienen gastos en otras monedas que no están incluidos.</small> }
+        </article>
+        <article class="panel"><h2>Reporte personalizado</h2>
+          <form class="form-inline" (ngSubmit)="runCustom()"><label>Desde <input type="date" name="from" [(ngModel)]="customFrom" required></label><label>Hasta <input type="date" name="to" [(ngModel)]="customTo" required></label><button>Consultar</button></form>
+          @if (customReport; as result) {
+            <p>Ingresos: <strong>S/ {{ result.income | number:'1.2-2' }}</strong> · Gastos: <strong>S/ {{ result.expense | number:'1.2-2' }}</strong> · Balance: <strong>S/ {{ result.balance | number:'1.2-2' }}</strong></p>
+            @if (result.ignoredCurrencies.length) { <p class="error">Monedas excluidas: {{ result.ignoredCurrencies.join(', ') }}.</p> }
+            <div class="grid"><div><h3>Gastos por categoría</h3>@for (item of result.byCategory; track item.id) { <div class="row"><span>{{ categoryNameFor(item.id) }}</span><strong>S/ {{ item.amount | number:'1.2-2' }}</strong></div> } @empty { <p>Sin gastos.</p> }</div>
+              <div><h3>Ingresos por categoría</h3>@for (item of result.incomeByCategory; track item.id) { <div class="row"><span>{{ incomeCategoryName(item.id) }}</span><strong>S/ {{ item.amount | number:'1.2-2' }}</strong></div> } @empty { <p>Sin ingresos.</p> }</div>
+              <div><h3>Por importancia</h3>@for (item of result.byImportance; track item.label) { <div class="row"><span>{{ item.label }}</span><strong>S/ {{ item.amount | number:'1.2-2' }}</strong></div> } @empty { <p>Sin gastos.</p> }</div></div>
+          }
+        </article>
+      }
+    }
+    @if (page === 'categorias') {
+      <article class="panel"><div class="section-header"><div><h2>Categorías</h2><p>Gestiona los tipos de ingresos y gastos por separado.</p></div></div>
+        <div class="tabs"><button type="button" (click)="categoryKind = 'expenses'; cancelCategory()" [attr.aria-pressed]="categoryKind === 'expenses'">Gastos</button><button type="button" (click)="categoryKind = 'incomes'; cancelCategory()" [attr.aria-pressed]="categoryKind === 'incomes'">Ingresos</button></div>
+        <form class="form-inline" (ngSubmit)="saveCategory()"><label>{{ categoryEditing ? 'Editar categoría' : 'Nueva categoría' }} <input name="category" [(ngModel)]="categoryName" maxlength="80" required></label><button [disabled]="busy()">{{ categoryEditing ? 'Guardar' : 'Crear' }}</button>@if (categoryEditing) { <button type="button" (click)="cancelCategory()">Cancelar</button> }</form>
+        <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Acciones</th></tr></thead><tbody>
+          @for (category of categoryKind === 'expenses' ? expenseCategories() : incomeCategories(); track category.id) {
+            <tr><td>{{ category.name }}</td><td><button type="button" (click)="editCategory(category)" [disabled]="busy()">Editar</button> <button type="button" (click)="deleteCategory(category)" [disabled]="busy()">Eliminar</button></td></tr>
+          } @empty { <tr><td colspan="2">No hay categorías.</td></tr> }
+        </tbody></table></div>
+      </article>
+    }
+    @if (page === 'ingresos') {
+      <article class="panel"><h2>{{ incomeEditing ? 'Editar ingreso' : 'Registrar ingreso' }}</h2><p>Los ingresos registrados son la base para calcular el tope mensual.</p>
+        <form class="form-inline" (ngSubmit)="saveIncome()">
+          <label>Monto (S/) <input type="number" name="amount" [(ngModel)]="incomeAmount" min="0.01" max="9999999999.99" step="0.01" required></label>
+          <label>Fecha <input type="date" name="date" [(ngModel)]="incomeDate" required></label>
+          <label>Tipo <select name="category" [(ngModel)]="incomeCategory"><option value="">Sin categoría</option>@for (item of incomeCategories(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select></label>
+          <label>Descripción <input name="description" [(ngModel)]="incomeDescription" maxlength="300"></label>
+          <button [disabled]="busy()">Guardar</button>@if (incomeEditing) { <button type="button" (click)="cancelIncome()">Cancelar</button> }
+        </form></article>
+      <article class="panel"><h2>Ingresos registrados</h2><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th>Monto</th><th>Acciones</th></tr></thead><tbody>
+        @for (item of incomes(); track item.id) { <tr><td>{{ item.receivedOn }}</td><td>{{ incomeCategoryName(item.categoryId) }}</td><td>{{ item.description || '—' }}</td><td>S/ {{ item.amount | number:'1.2-2' }}</td><td><button type="button" (click)="editIncome(item)">Editar</button> <button type="button" (click)="deleteIncome(item)">Eliminar</button></td></tr> }
+        @empty { <tr><td colspan="5">Aún no hay ingresos registrados.</td></tr> }
+      </tbody></table></div><small>Los movimientos creados por cashback no pueden editarse ni eliminarse para conservar su trazabilidad.</small></article>
+    }
+    @if (page === 'cashback') {
+      <article class="panel"><h2>Registrar cashback pendiente</h2><p>No se contabiliza como ingreso hasta recibirlo; si lo usas en una compra, reduce el gasto.</p>
+        <form class="form-inline" (ngSubmit)="createCashback()"><label>Concepto <input name="description" [(ngModel)]="cashbackDescription" maxlength="300" required></label><label>Fecha <input type="date" name="date" [(ngModel)]="cashbackDate" required></label><label>Monto (S/) <input type="number" name="amount" [(ngModel)]="cashbackAmount" min="0.01" step="0.01" required></label><button [disabled]="busy()">Registrar</button></form>
+      </article>
+      <article class="panel"><h2>Saldos de cashback</h2><div class="table-wrap"><table><thead><tr><th>Concepto</th><th>Fecha</th><th>Inicial</th><th>Pendiente</th><th></th></tr></thead><tbody>
+        @for (item of cashbacks(); track item.id) { <tr><td>{{ item.description }}</td><td>{{ item.earnedOn }}</td><td>S/ {{ item.amount | number:'1.2-2' }}</td><td>S/ {{ item.remaining | number:'1.2-2' }}</td><td><button type="button" (click)="selectCashback(item)" [disabled]="item.remaining <= 0 || busy()">Aplicar</button></td></tr> }
+        @empty { <tr><td colspan="5">No hay cashback registrado.</td></tr> }
+      </tbody></table></div></article>
+      @if (selectedCashback; as item) {
+        <article class="panel"><h2>Aplicar · {{ item.description }}</h2><p>Saldo disponible: S/ {{ item.remaining | number:'1.2-2' }}</p>
+          <form class="form-inline" (ngSubmit)="redeem()">
+            <label>Destino <select name="kind" [(ngModel)]="redemptionKind" (ngModelChange)="redemptionCategory = ''"><option value="spend">Descontar de compra</option><option value="receive">Recibido como dinero</option></select></label>
+            <label>Monto aplicado (S/) <input type="number" name="amount" [(ngModel)]="redemptionAmount" min="0.01" step="0.01" required></label>
+            <label>Fecha <input type="date" name="date" [(ngModel)]="redemptionDate" required></label>
+            @if (redemptionKind === 'spend') { <label>Total de compra (S/) <input type="number" name="gross" [(ngModel)]="redemptionGross" min="0" step="0.01" required></label><label>Importancia (1: menor, 5: mayor) <select name="importance" [(ngModel)]="redemptionImportance">@for (level of [1,2,3,4,5]; track level) { <option [ngValue]="level">Nivel {{ level }}</option> }</select></label> }
+            <label>Categoría <select name="category" [(ngModel)]="redemptionCategory"><option value="">Sin categoría</option>@for (category of redemptionKind === 'spend' ? expenseCategories() : incomeCategories(); track category.id) { <option [value]="category.id">{{ category.name }}</option> }</select></label>
+            <label>Descripción <input name="description" [(ngModel)]="redemptionDescription" maxlength="300"></label>
+            <button [disabled]="busy()">Confirmar</button><button type="button" (click)="selectedCashback = null">Cancelar</button>
+          </form>
+        </article>
+      }
+    }
+  }
+</section>

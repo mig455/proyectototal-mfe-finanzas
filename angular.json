@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "projects": {
+    "mfe-finanzas": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": { "cacheExternalArtifacts": true, "tsConfig": "tsconfig.federation.json" },
+          "configurations": {
+            "production": { "target": "mfe-finanzas:esbuild:production" },
+            "development": { "target": "mfe-finanzas:esbuild:development", "outputPath": "dist/finanzas-development", "cachePath": "node_modules/.cache/native-federation-development", "dev": true }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": { "target": "mfe-finanzas:serve-original:development", "tsConfig": "tsconfig.federation.json", "rebuildDelay": 500, "cacheExternalArtifacts": true, "outputPath": "dist/finanzas-serve", "cachePath": "node_modules/.cache/native-federation-serve", "dev": true, "devServer": true, "port": 0 }
+        },
+        "esbuild": {
+          "builder": "@angular/build:application",
+          "options": { "browser": "src/main.ts", "tsConfig": "tsconfig.app.json", "styles": ["src/styles.css"], "polyfills": ["es-module-shims"] },
+          "configurations": {
+            "production": { "budgets": [{ "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" }, { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }], "outputHashing": "all" },
+            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve-original": {
+          "builder": "@angular/build:dev-server",
+          "options": { "port": 4203 },
+          "configurations": { "production": { "buildTarget": "mfe-finanzas:esbuild:production" }, "development": { "buildTarget": "mfe-finanzas:esbuild:development" } },
+          "defaultConfiguration": "development"
+        }
+      }
+    }
+  },
+  "cli": {
+    "analytics": "40b21ffa-6bcd-452d-8609-f418af8754ec"
+  }
+}

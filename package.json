@@ -1,0 +1,29 @@
+{
+  "name": "proyectototal-mfe-finanzas",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": { "start": "ng serve", "build": "ng build" },
+  "packageManager": "npm@11.4.2",
+  "dependencies": {
+    "@angular-architects/native-federation": "22.2.3",
+    "@angular/animations": "22.2.3",
+    "@angular/cdk": "22.2.5",
+    "@angular/common": "22.2.3",
+    "@angular/compiler": "22.2.3",
+    "@angular/core": "22.2.3",
+    "@angular/forms": "22.2.3",
+    "@angular/material": "22.2.5",
+    "@angular/platform-browser": "22.2.3",
+    "@angular/router": "22.2.3",
+    "es-module-shims": "^2.8.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "22.2.3",
+    "@angular/cli": "22.2.3",
+    "@angular/compiler-cli": "22.2.3",
+    "@softarc/native-federation-orchestrator": "4.8.0",
+    "typescript": "~6.0.2"
+  }
+}
