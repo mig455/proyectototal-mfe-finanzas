@@ -20,6 +20,22 @@ excluyen y se indican explícitamente; no hay conversión. Para calcular los
 reportes se cargan todas las páginas, por lo que un historial grande necesitará
 agregados del servidor. Importancia histórica ausente se muestra sin clasificar.
 Los niveles de importancia van de 1 (menor) a 5 (mayor).
+En `/finanzas/gastos` se registran gastos en PEN con fecha, categoría,
+descripción e importancia opcionales, y se consultan los gastos existentes.
+
+La importación admite archivos `.xlsx` y PDF con texto seleccionable de hasta
+10 MB. Los archivos se leen localmente en el navegador; solo se envían los
+movimientos seleccionados. Se elige una hoja de Excel o una página del PDF por
+vez, se asignan las columnas pulsando sus celdas, y se eligen el formato de
+fecha y el separador decimal. En PDF, la
+interpretación por posición es aproximada y debe verificarse; los PDF escaneados,
+archivos `.xls`, tablas complejas y monedas distintas de PEN no se importan
+automáticamente. En la vista previa se seleccionan filas, se corrigen valores y
+se asignan categoría e importancia; las filas no deseadas pueden quitarse de
+la vista previa. Los negativos se convierten en positivos;
+hay que excluir ingresos manualmente. Se señalan posibles duplicados con la misma
+fecha, monto y descripción, pero se permite importarlos. Un bloque admite hasta
+500 gastos y se guarda en una transacción: si falla uno, no se guarda ninguno.
 
 La primera meta se establece para el mes actual en hora de Lima. Cambios
 posteriores se programan para el mes siguiente; los porcentajes anteriores se

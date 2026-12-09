@@ -26,6 +26,12 @@ export class FinanceApi {
     return id ? this.http.put<Category>(path, { name, color }) : this.http.post<Category>(path, { name, color });
   }
   deleteCategory(kind: 'expenses' | 'incomes', id: string) { return this.http.delete<void>(this.path(`${kind}/categories`, id)); }
+  createExpense(input: { categoryId: string | null; amount: number; currency: 'PEN'; spentOn: string; description: string; importance: number | null }) {
+    return this.http.post<Expense>(this.path('expenses'), input);
+  }
+  createExpenseBatch(expenses: { categoryId: string | null; amount: number; currency: 'PEN'; spentOn: string; description: string; importance: number | null }[]) {
+    return this.http.post<Expense[]>(this.path('expenses/batch'), { expenses });
+  }
   saveIncome(id: string | null, input: { categoryId: string | null; amount: number; receivedOn: string; description: string }) {
     return id ? this.http.put<Income>(this.path('incomes', id), input) : this.http.post<Income>(this.path('incomes'), input);
   }

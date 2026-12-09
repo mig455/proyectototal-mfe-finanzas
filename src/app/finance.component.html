@@ -74,6 +74,22 @@
         </tbody></table></div>
       </article>
     }
+    @if (page === 'gastos') {
+      <app-expense-import [expenses]="expenses()" [categories]="expenseCategories()" (saved)="expensesImported($event)"></app-expense-import>
+      <article class="panel"><h2>Registrar gasto</h2><p>Registra gastos en soles y clasifica su importancia si lo deseas.</p>
+        <form class="form-inline" #expenseForm="ngForm" (ngSubmit)="saveExpense()">
+          <label>Monto (S/) <input type="number" name="amount" [(ngModel)]="expenseAmount" min="0.01" max="9999999999.99" step="0.01" required></label>
+          <label>Fecha <input type="date" name="date" [(ngModel)]="expenseDate" required></label>
+          <label>Categoría <select name="category" [(ngModel)]="expenseCategory"><option value="">Sin categoría</option>@for (item of expenseCategories(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select></label>
+          <label>Importancia <select name="importance" [(ngModel)]="expenseImportance"><option [ngValue]="null">Sin clasificar</option>@for (level of [1,2,3,4,5]; track level) { <option [ngValue]="level">Nivel {{ level }}</option> }</select></label>
+          <label>Descripción <input name="description" [(ngModel)]="expenseDescription" maxlength="300"></label>
+          <button type="submit" [disabled]="busy() || expenseForm.invalid">Registrar gasto</button>
+        </form></article>
+      <article class="panel"><h2>Gastos registrados</h2><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th>Importancia</th><th>Monto</th></tr></thead><tbody>
+        @for (item of expenses(); track item.id) { <tr><td>{{ item.spentOn }}</td><td>{{ categoryNameFor(item.categoryId) }}</td><td>{{ item.description || '—' }}</td><td>{{ item.importance == null ? 'Sin clasificar' : 'Nivel ' + item.importance }}</td><td>{{ item.currency }} {{ item.amount | number:'1.2-2' }}</td></tr> }
+        @empty { <tr><td colspan="5">Aún no hay gastos registrados.</td></tr> }
+      </tbody></table></div></article>
+    }
     @if (page === 'ingresos') {
       <article class="panel"><h2>{{ incomeEditing ? 'Editar ingreso' : 'Registrar ingreso' }}</h2><p>Los ingresos registrados son la base para calcular el tope mensual.</p>
         <form class="form-inline" (ngSubmit)="saveIncome()">

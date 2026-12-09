@@ -6,10 +6,11 @@ import { ActivatedRoute } from '@angular/router';
 import { Observable, forkJoin } from 'rxjs';
 import { FinanceApi } from './finance-api';
 import { Cashback, Category, Expense, Goal, Income, budget, calculateReport, goalForMonth, monthKey, monthRange } from './finance-data';
+import { ExpenseImportComponent } from './expense-import.component';
 
 @Component({
   selector: 'app-finance',
-  imports: [DecimalPipe, FormsModule],
+  imports: [DecimalPipe, FormsModule, ExpenseImportComponent],
   providers: [FinanceApi],
   templateUrl: './finance.component.html',
   styleUrls: ['./finance.component.css'],
@@ -63,6 +64,11 @@ export class FinanceComponent {
   protected incomeDate = this.today;
   protected incomeDescription = '';
   protected incomeCategory = '';
+  protected expenseAmount: number | null = null;
+  protected expenseDate = this.today;
+  protected expenseDescription = '';
+  protected expenseCategory = '';
+  protected expenseImportance: number | null = null;
   protected cashbackDescription = '';
   protected cashbackAmount: number | null = null;
   protected cashbackDate = this.today;
@@ -95,7 +101,7 @@ export class FinanceComponent {
     try { monthRange(value); this.month.set(value); this.error.set(null); }
     catch (error) { this.fail(error); }
   }
-  protected categoryNameFor(id: string): string {
+  protected categoryNameFor(id: string | null): string {
     return this.expenseCategories().find(item => item.id === id)?.name ?? (id ? 'Categoría eliminada' : 'Sin categoría');
   }
   protected incomeCategoryName(id: string | null): string {
@@ -125,6 +131,21 @@ export class FinanceComponent {
       ? 'Los gastos asociados quedarán sin categoría.' : 'No se puede eliminar si tiene ingresos asociados.';
     if (!confirm(`¿Eliminar "${category.name}"? ${warning}`)) return;
     this.mutate(this.api.deleteCategory(this.categoryKind, category.id), () => this.cancelCategory());
+  }
+  protected saveExpense(): void {
+    if (this.expenseAmount == null || !Number.isFinite(this.expenseAmount) || this.expenseAmount <= 0 || !this.expenseDate) {
+      this.error.set('Indica un monto positivo y la fecha del gasto.'); return;
+    }
+    this.mutate(this.api.createExpense({ categoryId: this.expenseCategory || null, amount: this.expenseAmount,
+      currency: 'PEN', spentOn: this.expenseDate, description: this.expenseDescription.trim(), importance: this.expenseImportance }),
+    () => {
+      this.expenseAmount = null; this.expenseDate = this.today; this.expenseDescription = '';
+      this.expenseCategory = ''; this.expenseImportance = null; this.notice.set('Gasto registrado correctamente.');
+    });
+  }
+  protected expensesImported(count: number): void {
+    this.notice.set(`Se importaron ${count} gastos.`);
+    this.load();
   }
   protected editIncome(income: Income): void {
     this.incomeEditing = income; this.incomeAmount = income.amount; this.incomeDate = income.receivedOn;

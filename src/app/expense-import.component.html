@@ -1,0 +1,58 @@
+<section class="import-card">
+  <div><h2>Importar gastos</h2><p>Selecciona un Excel (.xlsx) o PDF con texto para revisar sus movimientos antes de guardar.</p></div>
+  <label class="upload">{{ reading ? 'Leyendo archivo…' : 'Seleccionar archivo' }}<input type="file" accept=".xlsx,.pdf" (change)="open($event)" [disabled]="reading"></label>
+</section>
+@if (error && !dialog.open) { <p class="error" role="alert">{{ error }}</p> }
+<dialog #dialog aria-labelledby="import-title" (cancel)="$event.preventDefault(); close()">
+  <div class="modal">
+    <header><div><h2 id="import-title">Importar gastos</h2><p>{{ filename }} · {{ step === 'mapping' ? 'Seleccionar columnas' : 'Revisar movimientos' }}</p></div>
+      <button type="button" class="close" (click)="close()" [disabled]="saving" aria-label="Cerrar">×</button></header>
+    @if (error) { <p class="error" role="alert">{{ error }}</p> }
+    @if (step === 'mapping') {
+      <p>Selecciona una hoja o página y revisa sus columnas. Los PDF se interpretan por la posición del texto y pueden requerir correcciones.</p>
+      <div class="fields">
+        <label>Hoja o página <select [(ngModel)]="tableIndex" (ngModelChange)="resetColumns()">
+          @for (item of tables; track $index; let i = $index) { <option [ngValue]="i">{{ item.name }}</option> }
+        </select></label>
+        <label>Primera fila de datos <input type="number" min="1" [max]="table?.rows?.length ?? 1" [(ngModel)]="firstRow"></label>
+        <label>Formato de fecha <select [(ngModel)]="dateFormat"><option value="DMY">Día/mes/año</option><option value="MDY">Mes/día/año</option></select></label>
+        <label>Separador decimal <select [(ngModel)]="decimal"><option value=".">Punto (1,234.56)</option><option value=",">Coma (1.234,56)</option></select></label>
+      </div>
+      <p>Elige el dato y luego haz clic en cualquier celda o encabezado de su columna. Para cambiar una asignación, selecciona de nuevo el dato y otra columna.</p>
+      <div class="mapping-roles" role="group" aria-label="Dato que deseas asignar">
+        <button type="button" class="role role--fecha" [class.role--active]="activeRole === 'fecha'" [attr.aria-pressed]="activeRole === 'fecha'" (click)="activeRole = 'fecha'">Fecha · {{ dateColumn < 0 ? 'Sin asignar' : 'Columna ' + (dateColumn + 1) }}</button>
+        <button type="button" class="role role--monto" [class.role--active]="activeRole === 'monto'" [attr.aria-pressed]="activeRole === 'monto'" (click)="activeRole = 'monto'">Monto · {{ amountColumn < 0 ? 'Sin asignar' : 'Columna ' + (amountColumn + 1) }}</button>
+        <button type="button" class="role role--descripcion" [class.role--active]="activeRole === 'descripcion'" [attr.aria-pressed]="activeRole === 'descripcion'" (click)="activeRole = 'descripcion'">Descripción · {{ descriptionColumn < 0 ? 'Sin asignar' : 'Columna ' + (descriptionColumn + 1) }}</button>
+        <button type="button" (click)="resetColumns()">Limpiar selección</button>
+      </div>
+      <p>Vista previa de las primeras filas:</p>
+      <div class="table-wrap"><table class="mapping-table"><thead><tr><th>Fila</th>@for (column of columns; track column) {
+        <th [attr.data-role]="columnRole(column)"><button type="button" (click)="selectColumn(column)" [attr.aria-label]="'Asignar columna ' + (column + 1) + ' a ' + activeRole">Columna {{ column + 1 }} @if (columnRole(column); as role) { <small>{{ role }}</small> }</button></th>
+      }</tr></thead>
+        <tbody>@for (row of table?.rows?.slice(0, 8); track $index; let i = $index) { <tr><td>{{ i + 1 }}</td>@for (column of columns; track column) {
+          <td [attr.data-role]="columnRole(column)"><button type="button" (click)="selectColumn(column)" [attr.aria-label]="'Asignar columna ' + (column + 1) + ' a ' + activeRole + ': ' + (row[column] || 'vacía')">{{ row[column] || '—' }}</button></td>
+        }</tr> }</tbody></table></div>
+      <footer><button type="button" (click)="close()">Cancelar</button><button type="button" class="primary" (click)="preview()">Revisar filas</button></footer>
+    } @else {
+      <p>Marca solo los gastos que deseas importar. Los importes negativos se convierten en positivos; no se identifican ingresos automáticamente. Revisa y corrige cada valor.</p>
+      <label class="check"><input type="checkbox" [(ngModel)]="currencyConfirmed"> Confirmo que los gastos seleccionados están en soles (PEN).</label>
+      <p>{{ selected.length }} seleccionados · máximo 500 por bloque. Posible duplicado: misma fecha, monto y descripción.</p>
+      <div class="table-wrap"><table class="preview"><thead><tr><th>Importar</th><th>Fecha</th><th>Monto S/</th><th>Descripción</th><th>Categoría</th><th>Importancia</th><th>Original</th><th>Quitar</th></tr></thead>
+        <tbody>@for (row of rows; track row) {
+          <tr><td><input type="checkbox" [(ngModel)]="row.selected" [disabled]="saving" [attr.aria-label]="'Importar fila ' + row.sourceRow"></td>
+            <td><input type="date" [(ngModel)]="row.date" [disabled]="saving" [attr.aria-label]="'Fecha fila ' + row.sourceRow"></td>
+            <td><input type="number" min="0.01" max="9999999999.99" step="0.01" [(ngModel)]="row.amount" [disabled]="saving" [attr.aria-label]="'Monto fila ' + row.sourceRow"></td>
+            <td><input maxlength="300" [(ngModel)]="row.description" [disabled]="saving" [attr.aria-label]="'Descripción fila ' + row.sourceRow">
+              @if (duplicate(row)) { <small class="warning">Posible duplicado: verifica antes de guardar.</small> }
+            </td>
+            <td><select [(ngModel)]="row.categoryId" [disabled]="saving" [attr.aria-label]="'Categoría fila ' + row.sourceRow"><option value="">Sin categoría</option>@for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }</select></td>
+            <td><select [(ngModel)]="row.importance" [disabled]="saving" [attr.aria-label]="'Importancia fila ' + row.sourceRow"><option [ngValue]="null">Sin clasificar</option>@for (level of [1,2,3,4,5]; track level) { <option [ngValue]="level">Nivel {{ level }}</option> }</select></td>
+            <td><small>Fila {{ row.sourceRow }}<br>Fecha: {{ row.source[dateColumn] }}<br>Monto: {{ row.source[amountColumn] }}<br>Descripción: {{ row.source[descriptionColumn] }}</small></td>
+            <td><button type="button" class="remove-row" (click)="removeRow(row)" [disabled]="saving" [attr.aria-label]="'Quitar fila ' + row.sourceRow" title="Quitar fila">×</button></td>
+          </tr>
+        } @empty { <tr><td colspan="8">No quedan filas. Vuelve para cargar la vista previa nuevamente.</td></tr> }</tbody></table></div>
+      <footer><button type="button" (click)="step = 'mapping'; error = ''" [disabled]="saving">Volver</button><button type="button" (click)="close()" [disabled]="saving">Cancelar</button>
+        <button type="button" class="primary" (click)="save()" [disabled]="saving || !currencyConfirmed || !selected.length">{{ saving ? 'Guardando…' : 'Guardar bloque' }}</button></footer>
+    }
+  </div>
+</dialog>

@@ -15,7 +15,9 @@
     "@angular/material": "22.2.5",
     "@angular/platform-browser": "22.2.3",
     "@angular/router": "22.2.3",
+    "exceljs": "4.4.0",
     "es-module-shims": "^2.8.0",
+    "pdfjs-dist": "4.10.38",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

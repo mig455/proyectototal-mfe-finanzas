@@ -30,17 +30,24 @@ test('paginates finance data and uses encoded paths and correct payloads', async
   await firstValueFrom(api.goal(20));
   await firstValueFrom(api.saveCategory('incomes', 'a/b', 'Salario', '#123456'));
   await firstValueFrom(api.saveIncome(null, { categoryId: null, amount: 12.5, receivedOn: '2026-01-01', description: 'Sueldo' }));
+  await firstValueFrom(api.createExpense({ categoryId: 'food', amount: 25.5, currency: 'PEN', spentOn: '2026-01-02', description: 'Almuerzo', importance: 4 }));
+  const batch = [{ categoryId: null, amount: 4, currency: 'PEN' as const, spentOn: '2026-01-02', description: 'Compra', importance: null }];
+  await firstValueFrom(api.createExpenseBatch(batch));
   await firstValueFrom(api.redeemCashback('a/b', 'spend', { amount: 5, date: '2026-01-02', categoryId: null,
     grossAmount: 20, description: 'Compra', importance: 5 }));
   assert.deepEqual(requests.slice(2).map(item => [item.method, item.url]), [
     ['PUT', 'https://api.example.test/finance/savings-goals'],
     ['PUT', 'https://api.example.test/incomes/categories/a%2Fb'],
     ['POST', 'https://api.example.test/incomes'],
+    ['POST', 'https://api.example.test/expenses'],
+    ['POST', 'https://api.example.test/expenses/batch'],
     ['POST', 'https://api.example.test/finance/cashbacks/a%2Fb/spend'],
   ]);
   assert.deepEqual(requests[2].body, { savingsPercent: 20 });
   assert.deepEqual(requests[3].body, { name: 'Salario', color: '#123456' });
-  assert.deepEqual(requests[5].body, { amount: 5, date: '2026-01-02', categoryId: null,
+  assert.deepEqual(requests[5].body, { categoryId: 'food', amount: 25.5, currency: 'PEN', spentOn: '2026-01-02', description: 'Almuerzo', importance: 4 });
+  assert.deepEqual(requests[6].body, { expenses: batch });
+  assert.deepEqual(requests[7].body, { amount: 5, date: '2026-01-02', categoryId: null,
     grossAmount: 20, description: 'Compra', importance: 5 });
   injector.destroy();
 });
