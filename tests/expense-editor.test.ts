@@ -22,7 +22,7 @@ test('registers a PEN expense, refreshes data and resets the form only after suc
   let payload: unknown;
   let loads = 0;
   const api = {
-    expenses: () => { loads++; return of([]); },
+    expenseMonth: () => of({ month: '', closed: false }), expenses: () => { loads++; return of([]); },
     incomes: () => of([]), categories: () => of([]), goals: () => of([]), cashbacks: () => of([]),
     createExpense: (input: unknown) => { payload = input; return of({}); },
   };
@@ -48,7 +48,7 @@ test('keeps expense inputs and reports failures', () => {
   const injector = createEnvironmentInjector([
     { provide: ActivatedRoute, useValue: { snapshot: { data: { page: 'gastos' } } } },
     { provide: FinanceApi, useValue: {
-      expenses: () => of([]), incomes: () => of([]), categories: () => of([]), goals: () => of([]), cashbacks: () => of([]),
+      expenseMonth: () => of({ month: '', closed: false }), expenses: () => of([]), incomes: () => of([]), categories: () => of([]), goals: () => of([]), cashbacks: () => of([]),
       createExpense: () => throwError(() => new Error('No disponible')),
     } },
   ], Injector.NULL);

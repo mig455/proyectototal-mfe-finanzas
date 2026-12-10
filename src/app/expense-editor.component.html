@@ -1,0 +1,19 @@
+<dialog #dialog aria-labelledby="expense-editor-title" (cancel)="$event.preventDefault(); close()">
+  <header><div><h2 id="expense-editor-title">{{ editing ? 'Editar gasto' : 'Registrar gastos' }}</h2><p>Mes de trabajo: {{ month }}. Las filas se guardan juntas.</p></div><button type="button" class="icon" (click)="close()" [disabled]="saving()" aria-label="Cerrar"><mat-icon>close</mat-icon></button></header>
+  @if (error) { <p class="error" role="alert">{{ error }}</p> }
+  <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Monto</th><th>Moneda</th><th>Descripción</th><th>Categoría</th><th>Importancia</th><th></th></tr></thead><tbody>
+    @for (row of rows(); track row; let i = $index) {
+      <tr>
+        <td><input type="date" [min]="bounds.from" [max]="bounds.to" [(ngModel)]="row.date" [disabled]="saving()" [attr.aria-label]="'Fecha fila ' + (i + 1)"></td>
+        <td><input type="number" min="0.01" max="9999999999.99" step="0.01" [(ngModel)]="row.amount" [disabled]="saving()" [attr.aria-label]="'Monto fila ' + (i + 1)"></td>
+        <td><select [(ngModel)]="row.currency" [disabled]="saving()" [attr.aria-label]="'Moneda fila ' + (i + 1)"><option value="PEN">Soles (PEN)</option><option value="USD">Dólares (USD)</option></select></td>
+        <td><input maxlength="300" [(ngModel)]="row.description" [title]="row.description" [disabled]="saving()" [attr.aria-label]="'Descripción fila ' + (i + 1)"></td>
+        <td><app-category-select [categories]="categories" [(value)]="row.categoryId" [disabled]="saving()" [label]="'Categoría fila ' + (i + 1)"></app-category-select></td>
+        <td><select [(ngModel)]="row.importance" [class.unclassified]="row.importance == null" [disabled]="saving()" [attr.aria-label]="'Importancia fila ' + (i + 1)"><option [ngValue]="null">Sin clasificar</option>@for (level of [1,2,3,4,5]; track level) { <option [ngValue]="level">Nivel {{ level }}</option> }</select></td>
+        <td>@if (!editing) { <button type="button" class="icon" (click)="remove(row)" [disabled]="saving()" [attr.aria-label]="'Quitar fila ' + (i + 1)" title="Quitar fila"><mat-icon>delete_outline</mat-icon></button> }</td>
+      </tr>
+    }
+  </tbody></table></div>
+  @if (!editing) { <button type="button" (click)="add()" [disabled]="saving() || rows().length >= 500">+ Agregar fila</button> }
+  <footer><button type="button" (click)="close()" [disabled]="saving()">Cancelar</button><button type="button" class="primary" (click)="save()" [disabled]="saving() || !rows().length">{{ saving() ? 'Guardando…' : 'Guardar' }}</button></footer>
+</dialog>

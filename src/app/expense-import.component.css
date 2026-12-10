@@ -4,6 +4,7 @@ h2 { font-size: 19px; margin: 0; }
 p { color: #a7b7d1; }
 .upload, button { font: inherit; color: #e8ecf4; background: #192139; border: 1px solid #9faedc70; border-radius: 8px; padding: 9px 12px; cursor: pointer; }
 .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.upload:has(input:disabled) { opacity: .5; cursor: default; }
 .upload:focus-within, :is(button, input, select):focus-visible { outline: 2px solid #b5c5ff; outline-offset: 2px; }
 button:disabled { opacity: .5; cursor: default; }
 .primary { background: #537fca; }
@@ -25,9 +26,7 @@ table { border-collapse: collapse; width: 100%; text-align: left; }
 th, td { padding: 9px; border-bottom: 1px solid #ffffff20; vertical-align: top; }
 th { color: #a7b7d1; white-space: nowrap; }
 .preview { min-width: 1100px; }
-.preview input[type=number] { width: 110px; }
-.preview input[type=date] { width: 150px; }
-.preview td:nth-child(4) input { width: 210px; }
+.preview tbody tr { height: 42px; }
 .preview td small { display: block; max-width: 220px; overflow-wrap: anywhere; color: #a7b7d1; }
 .preview td .warning, .error { color: #ff9aab; }
 .mapping-roles { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -42,4 +41,43 @@ th { color: #a7b7d1; white-space: nowrap; }
 .mapping-table [data-role="fecha"] { background: #2464a04d; }
 .mapping-table [data-role="monto"] { background: #3184544d; }
 .mapping-table [data-role="descripcion"] { background: #a873284d; }
-.remove-row { min-width: 36px; font-size: 20px; line-height: 1; padding: 6px; }
+.remove-row { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; }
+.remove-row mat-icon { width: 20px; height: 20px; font-size: 20px; line-height: 20px; overflow: visible; }
+:host { color: #172b26; }
+.import-card { background: #fff; border-color: #dce8e1; box-shadow: 0 4px 18px #164c2d0b; }
+p, label:not(.upload):not(.check), .preview td small { color: #52665f; }
+.upload, button, input:not([type=checkbox]), select { color: #193c2d; background: #fff; border-color: #b6cfc0; }
+button:hover:not(:disabled), .upload:hover { background: #eff8f2; }
+.primary { color: #fff; background: #13744f; border-color: #13744f; }
+.primary:hover:not(:disabled) { color: #fff; background: #0e5c3d; }
+dialog { color: #172b26; background: #fff; border-color: #bbd2c4; }
+.table-wrap, th, td { border-color: #dce8e1; }
+th { color: #52665f; }
+.error, .preview td .warning { color: #ad2636; }
+.mapping-table button:hover { background: #0000000c; }
+.mapping-table [data-role="fecha"] { background: #d9eaff; }
+.mapping-table [data-role="monto"] { background: #d7f0e0; }
+.mapping-table [data-role="descripcion"] { background: #fff0d3; }
+.role { display: grid; text-align: left; gap: 4px; min-width: 150px; }
+.role small { color: #52665f; font-size: 12px; }
+.role--fecha { border-color: #3771c4; }
+.role--monto { border-color: #218557; }
+.role--descripcion { border-color: #ac761a; }
+.role--active { background: #eff8f2; box-shadow: inset 0 0 0 2px #13744f; }
+.clear-selection { align-self: center; border: 0; color: #52665f; background: transparent; text-decoration: underline; }
+.upload:focus-within, :is(button, input, select):focus-visible { outline-color: #13744f; }
+.preview .editable-cell { padding: 0; border-right: 1px solid #e2ece6; }
+.preview .editable-cell { position: relative; }
+.preview td:nth-child(2) { min-width: 150px; }
+.preview td:nth-child(3) { min-width: 110px; }
+.preview td:nth-child(4), .preview td:nth-child(6), .preview td:nth-child(7) { min-width: 145px; }
+.preview td:nth-child(5) { min-width: 210px; }
+.preview .editable-cell :is(input, select) { display: block; box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; padding: 9px; border: 0; border-radius: 0; background: transparent; }
+.preview .editable-cell:not(:has(small)) :is(input, select) { position: absolute; inset: 0; height: 100%; }
+.preview .editable-cell :is(input, select):hover:not(:disabled) { background: #eff8f2; }
+.preview .editable-cell select.unclassified { color: #ad2636; font-weight: 600; }
+.preview .editable-cell :is(input, select):focus-visible { outline: 2px solid #13744f; outline-offset: -2px; background: #fff; }
+.preview .editable-cell small { margin: 0 9px 9px; }
+.preview td:nth-child(6) > app-category-select { position: absolute; inset: 0; height: 100%; }
+.preview td:nth-child(5), .preview th:nth-child(5) { width: 220px; max-width: 220px; }
+.preview td:nth-child(5) > input { width: 220px; text-overflow: ellipsis; }

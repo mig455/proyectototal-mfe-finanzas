@@ -5,6 +5,7 @@ export interface ImportRow {
   selected: boolean;
   date: string;
   amount: number | null;
+  currency: 'PEN' | 'USD';
   description: string;
   categoryId: string;
   importance: number | null;
@@ -13,9 +14,14 @@ export interface ImportRow {
 }
 
 export function parseDate(value: string, format: 'DMY' | 'MDY'): string {
-  const text = value.trim();
-  const match = /^(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4})$/.exec(text);
+  const text = value.trim().replace(/\b([ap])\.\s*m\.?$/i, '$1M');
+  const match = /^(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4})(?:(?:T|\s+)(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?\s*(AM|PM)?(?:Z|[+-]\d{2}:?\d{2})?)?$/i.exec(text);
   if (!match) return '';
+  if (match[4]) {
+    const hour = Number(match[4]);
+    if (Number(match[5]) > 59 || (match[6] && Number(match[6]) > 59)
+      || (match[7] ? hour < 1 || hour > 12 : hour > 23)) return '';
+  }
   const iso = match[1].length === 4;
   const year = Number(iso ? match[1] : match[3]);
   const month = Number(iso ? match[2] : format === 'DMY' ? match[2] : match[1]);
@@ -27,7 +33,7 @@ export function parseDate(value: string, format: 'DMY' | 'MDY'): string {
 }
 
 export function parseAmount(value: string, decimal: '.' | ','): number | null {
-  const text = value.trim().replace(/^(S\/|\$|PEN)\s*/i, '').replace(/\s/g, '');
+  const text = value.trim().replace(/^(S\/|\$|PEN|USD)\s*/i, '').replace(/\s/g, '');
   const negative = /^\(.*\)$/.test(text);
   const clean = negative ? text.slice(1, -1) : text;
   const regex = decimal === '.' ? /^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/
@@ -44,8 +50,8 @@ export function possibleDuplicate(row: ImportRow, expenses: readonly Expense[], 
   const same = (date: string, amount: number, text: string | null) => date === row.date
     && Math.round(amount * 100) === Math.round(row.amount! * 100)
     && (text ?? '').trim().toLocaleLowerCase() === description;
-  return expenses.some(expense => expense.currency.trim().toUpperCase() === 'PEN'
+  return expenses.some(expense => expense.currency.trim().toUpperCase() === row.currency
     && same(expense.spentOn, expense.amount, expense.description))
-    || rows.some(other => other !== row && other.selected && other.amount != null
+    || rows.some(other => other !== row && other.selected && other.currency === row.currency && other.amount != null
       && same(other.date, other.amount, other.description));
 }

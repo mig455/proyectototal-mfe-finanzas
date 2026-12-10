@@ -1,0 +1,25 @@
+dialog { box-sizing: border-box; width: min(96vw, 1500px); max-width: none; max-height: 92vh; padding: 22px; color: #172b26; background: #fff; border: 1px solid #bbd2c4; border-radius: 16px; }
+dialog::backdrop { background: #10251c99; }
+header, footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h2 { margin: 0; font-size: 19px; }
+p { color: #52665f; }
+.error { color: #ad2636; }
+button { font: inherit; color: #193c2d; background: #fff; border: 1px solid #b6cfc0; border-radius: 8px; padding: 9px 12px; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+.primary { color: #fff; background: #13744f; border-color: #13744f; }
+.icon { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; }
+.icon mat-icon { width: 20px; height: 20px; font-size: 20px; line-height: 20px; overflow: visible; }
+footer { justify-content: flex-end; margin-top: 20px; }
+.table-wrap { overflow: auto; max-height: 52vh; margin: 16px 0; border: 1px solid #dce8e1; }
+table { width: 100%; min-width: 1150px; border-collapse: collapse; text-align: left; }
+th { padding: 10px; color: #52665f; }
+td { position: relative; border: 1px solid #e2ece6; padding: 0; height: 68px; }
+td:nth-child(1) { min-width: 150px; } td:nth-child(2) { min-width: 110px; }
+td:nth-child(3), td:nth-child(5), td:nth-child(6) { min-width: 155px; }
+td:nth-child(4) { min-width: 210px; }
+td > input, td > select { box-sizing: border-box; width: 100%; height: 100%; min-height: 68px; padding: 9px; font: inherit; color: #193c2d; border: 0; background: transparent; }
+td > :is(input, select):focus-visible, button:focus-visible { outline: 2px solid #13744f; outline-offset: -2px; }
+td > select.unclassified { color: #ad2636; font-weight: 600; }
+td > app-category-select { position: absolute; inset: 0; height: 100%; }
+td:nth-child(4), th:nth-child(4) { width: 220px; max-width: 220px; }
+td:nth-child(4) > input { width: 220px; text-overflow: ellipsis; }

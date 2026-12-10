@@ -1,7 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { EMPTY, Observable, expand, reduce } from 'rxjs';
-import { Cashback, Category, Expense, Goal, Income } from './finance-data';
+import { Cashback, Category, Expense, ExpenseMonth, Goal, Income, MonthRate } from './finance-data';
+
+export interface ExpenseInput { categoryId: string | null; amount: number; currency: 'PEN' | 'USD'; spentOn: string; description: string; importance: number | null; clearImportance?: boolean; }
 
 function allPages<T>(load: (offset: number) => Observable<T[]>): Observable<T[]> {
   return load(0).pipe(expand((page, index) => page.length === 100 ? load((index + 1) * 100) : EMPTY),
@@ -29,9 +31,15 @@ export class FinanceApi {
   createExpense(input: { categoryId: string | null; amount: number; currency: 'PEN'; spentOn: string; description: string; importance: number | null }) {
     return this.http.post<Expense>(this.path('expenses'), input);
   }
-  createExpenseBatch(expenses: { categoryId: string | null; amount: number; currency: 'PEN'; spentOn: string; description: string; importance: number | null }[]) {
+  createExpenseBatch(expenses: ExpenseInput[]) {
     return this.http.post<Expense[]>(this.path('expenses/batch'), { expenses });
   }
+  updateExpense(id: string, expense: ExpenseInput) { return this.http.put<Expense>(this.path('expenses', id), expense); }
+  deleteExpense(id: string) { return this.http.delete<void>(this.path('expenses', id)); }
+  expenseMonth(month: string) { return this.http.get<ExpenseMonth>(this.path(`finance/expense-months/${encodeURIComponent(month)}`)); }
+  setExpenseMonth(month: string, closed: boolean, usdToPen?: number) { return this.http.put<ExpenseMonth>(this.path(`finance/expense-months/${encodeURIComponent(month)}/${closed ? 'close' : 'reopen'}`), usdToPen == null ? {} : { usdToPen }); }
+  monthRates() { return this.http.get<MonthRate[]>(this.path('finance/expense-month-rates')); }
+  setMonthRate(month: string, usdToPen: number) { return this.http.put<ExpenseMonth>(this.path(`finance/expense-months/${encodeURIComponent(month)}/rate`), { usdToPen }); }
   saveIncome(id: string | null, input: { categoryId: string | null; amount: number; receivedOn: string; description: string }) {
     return id ? this.http.put<Income>(this.path('incomes', id), input) : this.http.post<Income>(this.path('incomes'), input);
   }

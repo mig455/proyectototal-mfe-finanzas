@@ -1,6 +1,31 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { budget, calculateReport, goalForMonth, monthKey, monthRange } from '../src/app/finance-data';
+import { budget, calculateConvertedReport, calculateReport, goalForMonth, monthKey, monthRange, rankedCategories } from '../src/app/finance-data';
+
+test('converts each USD expense using its month rate and exposes unavailable estimates', () => {
+  const base = { categoryId: 'food', importance: 2, description: null };
+  const expenses = [
+    { ...base, id: '1', amount: 10, currency: 'PEN', spentOn: '2026-01-01' },
+    { ...base, id: '2', amount: 2, currency: 'USD', spentOn: '2026-01-02' },
+    { ...base, id: '3', amount: 3, currency: 'USD', spentOn: '2026-02-02' },
+    { ...base, id: '4', amount: 9, currency: 'EUR', spentOn: '2026-02-03' },
+  ];
+  const incomes = [{ id: 'i', categoryId: null, amount: 100, receivedOn: '2026-01-01', description: null }];
+  const rates = new Map([['2026-01', 3.5]]);
+  const result = calculateConvertedReport(expenses, incomes, '2026-01-01', '2026-02-28', rates, 4);
+  assert.equal(result.native.expense, 10);
+  assert.equal(result.usdTotal, 5);
+  assert.equal(result.combined?.expense, 29);
+  assert.equal(result.combined?.balance, 71);
+  assert.deepEqual(result.combined?.byCategory, [{ id: 'food', amount: 29 }]);
+  assert.deepEqual(result.estimatedMonths, ['2026-02']);
+  assert.deepEqual(result.ratesUsed, [{ month: '2026-01', rate: 3.5, estimated: false }, { month: '2026-02', rate: 4, estimated: true }]);
+  assert.deepEqual(result.ignoredCurrencies, ['EUR']);
+  const unavailable = calculateConvertedReport(expenses, incomes, '2026-01-01', '2026-02-28', rates, null);
+  assert.equal(unavailable.combined, null);
+  assert.deepEqual(unavailable.missingMonths, ['2026-02']);
+  assert.equal(calculateConvertedReport(expenses, incomes, '2026-01-01', '2026-01-31', rates, null).combined?.expense, 17);
+});
 
 test('reports sum cents, dates, categories and importance while excluding foreign currencies', () => {
   const expenses = [
@@ -42,4 +67,13 @@ test('uses Peru calendar month and leap year boundaries', () => {
   assert.equal(monthKey(new Date('2027-01-01T04:30:00Z')), '2026-12');
   assert.deepEqual(monthRange('2024-02'), { from: '2024-02-01', to: '2024-02-29' });
   assert.throws(() => monthRange('2024-13'));
+});
+
+test('ranks categories by active expense count across months with alphabetical ties', () => {
+  const categories = [{ id: 'b', name: 'Bus', color: null }, { id: 'a', name: 'Almuerzo', color: null }, { id: 't', name: 'Taxi', color: null }];
+  const base = { amount: 10, currency: 'PEN', spentOn: '2025-01-01', importance: null, description: null };
+  const expenses = [{ ...base, id: '1', categoryId: 't' }, { ...base, id: '2', categoryId: 't' }, { ...base, id: '3', categoryId: 'b' }];
+  assert.deepEqual(rankedCategories(categories, expenses).map(item => item.id), ['t', 'b', 'a']);
+  assert.deepEqual(rankedCategories(categories, expenses.slice(1)).map(item => item.id), ['b', 't', 'a']);
+  assert.deepEqual(rankedCategories(categories, []).map(item => item.id), ['a', 'b', 't']);
 });

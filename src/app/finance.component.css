@@ -33,3 +33,54 @@
 .status { color: #a7d8c0 !important; }
 .danger, .finance .error { color: #ff9aab !important; }
 .message { padding: 14px; border: 1px solid #9faedc70; border-radius: 10px; }
+.finance { color: #172b26; }
+.header p, .finance p, .finance small, .metric span, .finance th, .finance label { color: #52665f; }
+.eyebrow { color: #13744f !important; }
+.panel { background: #fff; border-color: #dce8e1; box-shadow: 0 4px 18px #164c2d0b; }
+.metric strong { color: #173c2c; }
+.bar { background: #e4f0e9; }
+.bar span { background: #19805a; }
+.finance button, .finance input, .finance select { color: #193c2d; background: #fff; border-color: #b6cfc0; }
+.finance button:hover:not(:disabled) { background: #eff8f2; }
+.finance button[aria-pressed='true'] { border-color: #13744f; background: #e1f3e8; }
+.finance :is(button, input, select, a):focus-visible { outline-color: #13744f; }
+.finance th, .finance td { border-color: #e2ece6; }
+.status { color: #126943 !important; }
+.danger, .finance .error { color: #ad2636 !important; }
+.message { border-color: #b6cfc0; }
+.finance .category-create { color: #fff; background: #13744f; border-color: #13744f; }
+.finance .category-create:hover:not(:disabled) { color: #fff; background: #0e5c3d; }
+.category-dialog { box-sizing: border-box; width: min(94vw, 460px); max-height: 90vh; padding: 24px; color: #172b26; background: #fff; border: 1px solid #bbd2c4; border-radius: 16px; }
+.category-dialog::backdrop { background: #10251c99; }
+.category-dialog header, .category-dialog footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.category-dialog h2 { margin: 0; font-size: 19px; }
+.category-dialog header p { margin: 6px 0 20px; }
+.category-dialog label input { box-sizing: border-box; width: 100%; }
+.category-dialog footer { justify-content: flex-end; flex-wrap: wrap; margin-top: 24px; }
+.finance .category-close { align-self: flex-start; font-size: 22px; line-height: 1; padding: 4px 9px; }
+.finance .category-error { color: #ad2636; }
+.table-actions { display: flex; align-items: center; gap: 8px; }
+.finance .icon-action { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; padding: 0; color: #13744f; }
+.icon-action mat-icon { display: block; width: 20px; height: 20px; font-size: 20px; line-height: 20px; overflow: visible; }
+.expenses-table { min-width: 1000px; }
+.expenses-table .editing-row td:not(:last-child) { padding: 0; border-right: 1px solid #e2ece6; }
+.expenses-table .editing-row td:nth-child(1) { min-width: 150px; }
+.expenses-table .editing-row td:nth-child(2), .expenses-table .editing-row td:nth-child(4) { min-width: 160px; }
+.expenses-table .editing-row td:nth-child(3) { min-width: 200px; }
+.expenses-table .editing-row td:nth-child(6) { min-width: 120px; }
+.finance .editing-row td > :is(input, select) { box-sizing: border-box; display: block; width: 100%; min-height: 44px; padding: 8px; border: 0; border-radius: 0; background: transparent; }
+.expenses-table .editing-row td { position: relative; height: 48px; }
+.expenses-table .editing-row td > app-category-select { position: absolute; inset: 0; height: 100%; }
+.finance .description-cell { width: 220px; max-width: 220px; }
+.description-text { display: block; width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.finance .editing-row .description-cell input { width: 220px; }
+.uncategorized { color: #ad2636; font-weight: 600; }
+.finance .editing-row td > select.uncategorized { color: #ad2636; }
+.picker-field { display: grid; gap: 7px; color: #52665f; font-size: 13px; }
+.editor-form app-category-select { border: 1px solid #b6cfc0; border-radius: 8px; }
+.editor-dialog { width: min(94vw, 560px); }
+.editor-dialog fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.editor-form { display: grid; gap: 14px; margin-top: 20px; }
+.editor-form label input, .editor-form label select { box-sizing: border-box; width: 100%; }
+.expense-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+.finance .refresh-status { position: fixed; z-index: 10; bottom: 20px; left: 20px; margin: 0; padding: 8px 12px; color: #193c2d; background: #fff; border: 1px solid #b6cfc0; border-radius: 8px; box-shadow: 0 4px 18px #164c2d1a; }
