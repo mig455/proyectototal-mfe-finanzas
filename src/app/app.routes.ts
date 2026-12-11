@@ -7,4 +7,5 @@ export const routes: Routes = [
   { path: 'gastos', loadComponent: () => import('./finance.component').then(m => m.FinanceComponent), data: { page: 'gastos' } },
   { path: 'ingresos', loadComponent: () => import('./finance.component').then(m => m.FinanceComponent), data: { page: 'ingresos' } },
   { path: 'cashback', loadComponent: () => import('./finance.component').then(m => m.FinanceComponent), data: { page: 'cashback' } },
+  { path: 'espacios', loadComponent: () => import('./spaces.component').then(m => m.SpacesComponent) },
 ];

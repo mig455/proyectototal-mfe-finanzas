@@ -1,7 +1,11 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { EMPTY, Observable, expand, reduce } from 'rxjs';
 import { Cashback, Category, Expense, ExpenseMonth, Goal, Income, MonthRate } from './finance-data';
+import { SpaceContext } from './space-context';
+
+export interface SpaceMember { userId: string; name: string; email: string; role: 'OWNER' | 'MEMBER'; status: 'PENDING' | 'ACTIVE'; }
+export interface Space { id: string; name: string; role: 'OWNER' | 'MEMBER'; status: 'PENDING' | 'ACTIVE'; invitedBy: string; members: SpaceMember[]; }
 
 export interface ExpenseInput { categoryId: string | null; amount: number; currency: 'PEN' | 'USD'; spentOn: string; description: string; importance: number | null; clearImportance?: boolean; }
 
@@ -11,13 +15,31 @@ function allPages<T>(load: (offset: number) => Observable<T[]>): Observable<T[]>
 }
 @Injectable()
 export class FinanceApi {
-  private readonly http = inject(HttpClient);
+  private readonly raw = inject(HttpClient);
+  private readonly space = inject(SpaceContext, { optional: true });
+  private headers(): HttpHeaders {
+    const id = this.space?.id();
+    return id ? new HttpHeaders({ 'X-Finance-Space': id }) : new HttpHeaders();
+  }
+  // Los datos de Finanzas pertenecen al espacio activo; /finance/spaces no depende de él.
+  private readonly http = {
+    get: <T>(url: string, options: { params?: HttpParams } = {}) => this.raw.get<T>(url, { ...options, headers: this.headers() }),
+    post: <T>(url: string, body: unknown) => this.raw.post<T>(url, body, { headers: this.headers() }),
+    put: <T>(url: string, body: unknown) => this.raw.put<T>(url, body, { headers: this.headers() }),
+    delete: <T>(url: string) => this.raw.delete<T>(url, { headers: this.headers() }),
+  };
   private readonly base = ((window as Window & { __APP_CONFIG__?: { apiUrl?: string } }).__APP_CONFIG__?.apiUrl ?? 'http://localhost:8080').replace(/\/+$/, '');
   private path(path: string, id?: string): string { return `${this.base}/${path}${id ? '/' + encodeURIComponent(id) : ''}`; }
   private list<T>(path: string): Observable<T[]> {
     return allPages(offset => this.http.get<T[]>(this.path(path), { params: new HttpParams().set('limit', 100).set('offset', offset) }));
   }
   expenses() { return this.list<Expense>('expenses'); }
+  spaces() { return this.raw.get<Space[]>(this.path('finance/spaces')); }
+  createSpace(name: string) { return this.raw.post<Space>(this.path('finance/spaces'), { name }); }
+  inviteToSpace(id: string, email: string) { return this.raw.post<void>(`${this.path('finance/spaces', id)}/invitations`, { email }); }
+  acceptSpace(id: string) { return this.raw.post<void>(`${this.path('finance/spaces', id)}/accept`, {}); }
+  leaveSpace(id: string) { return this.raw.delete<void>(`${this.path('finance/spaces', id)}/membership`); }
+  removeSpaceMember(id: string, userId: string) { return this.raw.delete<void>(`${this.path('finance/spaces', id)}/members/${encodeURIComponent(userId)}`); }
   incomes() { return this.list<Income>('incomes'); }
   categories(kind: 'expenses' | 'incomes') { return this.list<Category>(`${kind}/categories`); }
   goals() { return this.http.get<Goal[]>(this.path('finance/savings-goals')); }

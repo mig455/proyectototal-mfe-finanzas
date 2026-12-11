@@ -1,0 +1,56 @@
+<section class="finance">
+  <header class="header"><div><p class="eyebrow">PROYECTO TOTAL / FINANZAS</p><h1>Espacios compartidos</h1><p>Comparte ingresos, gastos y reportes con tu familia u otras personas. Todos los miembros ven y editan los mismos datos.</p></div></header>
+  @if (error(); as message) { <div class="message error" role="alert">{{ message }} <button type="button" (click)="load()">Reintentar</button></div> }
+  @if (notice(); as message) { <p class="message" role="status">{{ message }} @if (context.id()) { <a routerLink="/finanzas/gastos">Ir a gastos</a> }</p> }
+  @if (!loaded()) { <p role="status">Cargando espacios...</p> }
+  @else {
+    <div class="section-header"><div><h2>Estás trabajando en</h2><p><strong>{{ current() ? current()!.name : 'Mi cuenta personal' }}</strong></p></div>
+      <div class="table-actions">
+        @if (context.id()) { <button type="button" (click)="use(null)">Usar mi cuenta personal</button> }
+        <button type="button" class="category-create" (click)="openCreate()" [disabled]="busy()">Nuevo espacio</button></div></div>
+
+    @if (invitations().length) {
+      <article class="panel"><h2>Invitaciones pendientes</h2>
+        @for (space of invitations(); track space.id) {
+          <div class="row"><span><strong>{{ space.name }}</strong> · invitado por {{ space.invitedBy }}</span>
+            <div class="table-actions">
+              <button class="icon-action" type="button" (click)="accept(space)" [disabled]="busy()" [attr.aria-label]="'Aceptar invitación a ' + space.name" matTooltip="Aceptar"><mat-icon>check</mat-icon></button>
+              <button class="icon-action" type="button" (click)="leave(space)" [disabled]="busy()" [attr.aria-label]="'Rechazar invitación a ' + space.name" matTooltip="Rechazar"><mat-icon>close</mat-icon></button></div></div>
+        }
+      </article>
+    }
+
+    @for (space of activeSpaces(); track space.id) {
+      <article class="panel">
+        <div class="section-header"><div><h2>{{ space.name }} @if (context.id() === space.id) { <span class="status">· En uso</span> }</h2>
+          <p>{{ space.role === 'OWNER' ? 'Administras este espacio' : 'Eres miembro' }} · {{ space.members.length }} {{ space.members.length === 1 ? 'persona' : 'personas' }}</p></div>
+          <div class="table-actions">
+            @if (context.id() !== space.id) { <button class="icon-action" type="button" (click)="use(space)" [attr.aria-label]="'Usar ' + space.name" matTooltip="Usar este espacio"><mat-icon>swap_horiz</mat-icon></button> }
+            @if (space.role === 'OWNER') { <button class="icon-action" type="button" (click)="openInvite(space)" [disabled]="busy()" [attr.aria-label]="'Invitar a ' + space.name" matTooltip="Invitar por correo"><mat-icon>person_add</mat-icon></button> }
+            @else { <button class="icon-action" type="button" (click)="leave(space)" [disabled]="busy()" [attr.aria-label]="'Salir de ' + space.name" matTooltip="Salir del espacio"><mat-icon>logout</mat-icon></button> }
+          </div></div>
+        <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>
+          @for (member of space.members; track member.userId) {
+            <tr><td>{{ member.name }}</td><td>{{ member.email }}</td><td>{{ member.role === 'OWNER' ? 'Administrador' : 'Miembro' }}</td>
+              <td>{{ member.status === 'PENDING' ? 'Invitación pendiente' : 'Activo' }}</td>
+              <td>@if (space.role === 'OWNER' && member.role !== 'OWNER') { <div class="table-actions"><button class="icon-action" type="button" (click)="remove(space, member.userId)" [disabled]="busy()" [attr.aria-label]="(member.status === 'PENDING' ? 'Cancelar invitación de ' : 'Quitar a ') + member.name" [matTooltip]="member.status === 'PENDING' ? 'Cancelar invitación' : 'Quitar del espacio'"><mat-icon>delete</mat-icon></button></div> }</td></tr>
+          }
+        </tbody></table></div>
+      </article>
+    } @empty {
+      @if (!invitations().length) { <article class="panel"><p>Aún no perteneces a ningún espacio compartido. Crea uno e invita a otros usuarios por correo.</p></article> }
+    }
+  }
+  <dialog #spaceDialog class="category-dialog" aria-labelledby="space-title" (cancel)="$event.preventDefault(); closeDialog()">
+    <form (ngSubmit)="submitDialog()" #spaceForm="ngForm">
+      <header><div><h2 id="space-title">{{ dialogMode === 'create' ? 'Nuevo espacio' : 'Invitar a ' + dialogSpace?.name }}</h2>
+        <p>{{ dialogMode === 'create' ? 'Tú serás quien lo administra.' : 'La persona debe tener cuenta y aceptar la invitación.' }}</p></div>
+        <button type="button" class="category-close" (click)="closeDialog()" [disabled]="busy()" aria-label="Cerrar">×</button></header>
+      @if (dialogError) { <p class="category-error" role="alert">{{ dialogError }}</p> }
+      <label>{{ dialogMode === 'create' ? 'Nombre' : 'Correo' }}
+        <input name="value" [type]="dialogMode === 'create' ? 'text' : 'email'" [(ngModel)]="dialogValue" [maxlength]="dialogMode === 'create' ? 100 : 255" required [disabled]="busy()"></label>
+      <footer><button type="button" (click)="closeDialog()" [disabled]="busy()">Cancelar</button>
+        <button type="submit" class="category-create" [disabled]="busy() || spaceForm.invalid">{{ busy() ? 'Guardando…' : (dialogMode === 'create' ? 'Crear espacio' : 'Enviar invitación') }}</button></footer>
+    </form>
+  </dialog>
+</section>

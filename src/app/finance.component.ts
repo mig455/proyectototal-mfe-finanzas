@@ -4,7 +4,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { SpaceContext } from './space-context';
 import { Observable, forkJoin } from 'rxjs';
 import { FinanceApi } from './finance-api';
 import { Cashback, Category, Expense, ExpenseMonth, Goal, Income, budget, calculateConvertedReport, goalForMonth, monthKey, monthRange, rankedCategories } from './finance-data';
@@ -16,13 +17,14 @@ import { fetchMarketRate, MarketRate } from './exchange-rate';
 
 @Component({
   selector: 'app-finance',
-  imports: [DecimalPipe, NgTemplateOutlet, FormsModule, MatIconModule, MatTooltipModule, ExpenseImportComponent, ExpenseEditorComponent, CategorySelectComponent],
+  imports: [DecimalPipe, NgTemplateOutlet, FormsModule, MatIconModule, MatTooltipModule, RouterLink, ExpenseImportComponent, ExpenseEditorComponent, CategorySelectComponent],
   providers: [FinanceApi],
   templateUrl: './finance.component.html',
   styleUrls: ['./finance.component.css'],
 })
 export class FinanceComponent {
   private readonly api = inject(FinanceApi);
+  protected readonly space = inject(SpaceContext, { optional: true }) ?? new SpaceContext();
   private readonly destroyRef = inject(DestroyRef);
   @ViewChild('categoryDialog') private categoryDialog?: ElementRef<HTMLDialogElement>;
   @ViewChild('editorDialog') private editorDialog?: ElementRef<HTMLDialogElement>;
@@ -169,7 +171,7 @@ export class FinanceComponent {
           this.expensePage.update(page => Math.min(page, this.expensePageCount() - 1));
           if (this.customReport) this.runCustom();
         },
-        error: error => this.fail(error),
+        error: error => { if (error?.status === 403 && this.space.id()) this.space.select(null); this.fail(error); },
       });
   }
   protected changeMonth(value: string): void {

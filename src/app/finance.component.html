@@ -1,5 +1,5 @@
 <section class="finance">
-  <header class="header"><div><p class="eyebrow">PROYECTO TOTAL / FINANZAS</p><h1>Tu dinero, más claro</h1><p>Ingresos, gastos y ahorro en un solo lugar.</p></div></header>
+  <header class="header"><div><p class="eyebrow">PROYECTO TOTAL / FINANZAS</p><h1>Tu dinero, más claro</h1><p>Ingresos, gastos y ahorro en un solo lugar.</p>@if (space.id()) { <p><strong>Espacio compartido activo.</strong> <a routerLink="/finanzas/espacios">Cambiar</a></p> }</div></header>
   @if (error(); as message) { <div class="message error" role="alert">{{ message }} <button type="button" (click)="load()">Reintentar carga</button></div> }
   @if (notice(); as message) { <p class="message" role="status">{{ message }}</p> }
   @if (loading() && !loaded()) { <p role="status">Cargando tus finanzas...</p> }

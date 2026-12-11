@@ -5,6 +5,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { FinanceApi } from '../src/app/finance-api';
+import { SpaceContext } from '../src/app/space-context';
 
 type Request = { method: string; url: string; body?: unknown; params?: HttpParams };
 function setup() {
@@ -49,6 +50,20 @@ test('paginates finance data and uses encoded paths and correct payloads', async
   assert.deepEqual(requests[6].body, { expenses: batch });
   assert.deepEqual(requests[7].body, { amount: 5, date: '2026-01-02', categoryId: null,
     grossAmount: 20, description: 'Compra', importance: 5 });
+  injector.destroy();
+});
+test('sends the active space header on data calls but not on space calls', async () => {
+  const seen: Array<[string, string | null]> = [];
+  const record = (url: string, options?: { headers?: { get(name: string): string | null } }) => { seen.push([url, options?.headers?.get('X-Finance-Space') ?? null]); return of([]); };
+  const http = { get: record, post: (url: string, _b: unknown, o?: never) => record(url, o), delete: (url: string, o?: never) => record(url, o), put: (url: string, _b: unknown, o?: never) => record(url, o) };
+  Object.assign(globalThis, { window: { __APP_CONFIG__: { apiUrl: 'https://api.example.test/' } }, localStorage: { getItem: () => null, setItem: () => undefined, removeItem: () => undefined } });
+  const injector = createEnvironmentInjector([{ provide: HttpClient, useValue: http }, SpaceContext, FinanceApi], Injector.NULL);
+  const api = injector.get(FinanceApi);
+  injector.get(SpaceContext).select('space-1');
+  await firstValueFrom(api.cashbacks());
+  await firstValueFrom(api.spaces());
+  assert.deepEqual(seen[0][1], 'space-1');
+  assert.deepEqual(seen[seen.length - 1], ['https://api.example.test/finance/spaces', null]);
   injector.destroy();
 });
 test('propagates API errors', async () => {
